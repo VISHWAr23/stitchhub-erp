@@ -7,6 +7,9 @@ import {
   getExportDescriptions,
   getExportStatistics,
   getCompanies,
+  createCompany,
+  updateCompany,
+  deleteCompany,
 } from '../../api/exportsAPI';
 
 const Exports = () => {
@@ -21,6 +24,16 @@ const Exports = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [selectedExport, setSelectedExport] = useState(null);
   const [statistics, setStatistics] = useState(null);
+
+  const [companyModal, setCompanyModal] = useState({
+    open: false,
+    mode: null, // 'add' | 'edit' | 'delete' | 'manage'
+    companyNameInput: '',
+    companyId: null,
+    error: '',
+    submitting: false,
+    returnToManage: false,
+  });
 
   const [filters, setFilters] = useState({
     companyName: '',
@@ -55,10 +68,179 @@ const Exports = () => {
   const fetchCompanies = async () => {
     try {
       const companiesList = await getCompanies();
-      const names = companiesList.map((c) => c.name);
-      setCompanies(names || []);
+      setCompanies(companiesList || []);
     } catch (err) {
       console.error('Failed to fetch companies:', err);
+    }
+  };
+
+  const selectedCompanyObj = useMemo(() => {
+    if (!formData.companyName) return null;
+    return (
+      companies.find(
+        (c) => (typeof c === 'object' ? c.name : c) === formData.companyName
+      ) || null
+    );
+  }, [companies, formData.companyName]);
+
+  const handleOpenAddCompany = (returnToManage = false) => {
+    setCompanyModal({
+      open: true,
+      mode: 'add',
+      companyNameInput: '',
+      companyId: null,
+      error: '',
+      submitting: false,
+      returnToManage,
+    });
+  };
+
+  const handleOpenEditCompany = (comp = null, returnToManage = false) => {
+    const target = comp || selectedCompanyObj;
+    if (!target) return;
+    setCompanyModal({
+      open: true,
+      mode: 'edit',
+      companyNameInput: target.name,
+      companyId: target.id,
+      error: '',
+      submitting: false,
+      returnToManage,
+    });
+  };
+
+  const handleOpenDeleteCompany = (comp = null, returnToManage = false) => {
+    const target = comp || selectedCompanyObj;
+    if (!target) return;
+    setCompanyModal({
+      open: true,
+      mode: 'delete',
+      companyNameInput: target.name,
+      companyId: target.id,
+      error: '',
+      submitting: false,
+      returnToManage,
+    });
+  };
+
+  const handleOpenManageCompanies = () => {
+    setCompanyModal({
+      open: true,
+      mode: 'manage',
+      companyNameInput: '',
+      companyId: null,
+      error: '',
+      submitting: false,
+      returnToManage: false,
+    });
+  };
+
+  const handleCloseCompanyModal = () => {
+    setCompanyModal({
+      open: false,
+      mode: null,
+      companyNameInput: '',
+      companyId: null,
+      error: '',
+      submitting: false,
+      returnToManage: false,
+    });
+  };
+
+  const handleCompanySubmit = async (e) => {
+    if (e) e.preventDefault();
+    setCompanyModal((prev) => ({ ...prev, submitting: true, error: '' }));
+
+    try {
+      if (companyModal.mode === 'add') {
+        const trimmed = companyModal.companyNameInput.trim();
+        if (!trimmed) {
+          setCompanyModal((prev) => ({
+            ...prev,
+            error: 'Company name is required',
+            submitting: false,
+          }));
+          return;
+        }
+        const created = await createCompany({ name: trimmed });
+        await fetchCompanies();
+        setFormData((prev) => ({ ...prev, companyName: created.name }));
+        setSuccess(`Company "${created.name}" created successfully!`);
+        setTimeout(() => setSuccess(''), 3000);
+
+        if (companyModal.returnToManage) {
+          setCompanyModal({
+            open: true,
+            mode: 'manage',
+            companyNameInput: '',
+            companyId: null,
+            error: '',
+            submitting: false,
+            returnToManage: false,
+          });
+        } else {
+          handleCloseCompanyModal();
+        }
+      } else if (companyModal.mode === 'edit') {
+        const trimmed = companyModal.companyNameInput.trim();
+        if (!trimmed) {
+          setCompanyModal((prev) => ({
+            ...prev,
+            error: 'Company name is required',
+            submitting: false,
+          }));
+          return;
+        }
+        const updated = await updateCompany(companyModal.companyId, { name: trimmed });
+        await fetchCompanies();
+        if (formData.companyName === companyModal.companyNameInput) {
+          setFormData((prev) => ({ ...prev, companyName: updated.name }));
+        }
+        fetchData();
+        setSuccess(`Company renamed to "${updated.name}" successfully!`);
+        setTimeout(() => setSuccess(''), 3000);
+
+        if (companyModal.returnToManage) {
+          setCompanyModal({
+            open: true,
+            mode: 'manage',
+            companyNameInput: '',
+            companyId: null,
+            error: '',
+            submitting: false,
+            returnToManage: false,
+          });
+        } else {
+          handleCloseCompanyModal();
+        }
+      } else if (companyModal.mode === 'delete') {
+        await deleteCompany(companyModal.companyId);
+        await fetchCompanies();
+        if (formData.companyName === companyModal.companyNameInput) {
+          setFormData((prev) => ({ ...prev, companyName: '' }));
+        }
+        fetchData();
+        setSuccess(`Company "${companyModal.companyNameInput}" deleted successfully!`);
+        setTimeout(() => setSuccess(''), 3000);
+
+        if (companyModal.returnToManage) {
+          setCompanyModal({
+            open: true,
+            mode: 'manage',
+            companyNameInput: '',
+            companyId: null,
+            error: '',
+            submitting: false,
+            returnToManage: false,
+          });
+        } else {
+          handleCloseCompanyModal();
+        }
+      }
+    } catch (err) {
+      const errorMsg =
+        err.response?.data?.message || err.message || 'Operation failed';
+      setCompanyModal((prev) => ({ ...prev, error: errorMsg, submitting: false }));
     }
   };
 
@@ -272,12 +454,24 @@ const Exports = () => {
           <h1 className="page-title">Export Management</h1>
           <p className="page-subtitle">Track and manage company exports</p>
         </div>
-        <button onClick={() => handleOpenModal()} className="action-button">
-          <svg className="action-button-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
-          <span>Add Export Entry</span>
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={handleOpenManageCompanies}
+            className="btn-outline flex items-center gap-2"
+          >
+            <svg className="w-4 h-4 text-surface-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+            <span>Manage Companies</span>
+          </button>
+          <button onClick={() => handleOpenModal()} className="action-button">
+            <svg className="action-button-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Add Export Entry</span>
+          </button>
+        </div>
       </div>
 
       {/* Messages */}
@@ -383,9 +577,10 @@ const Exports = () => {
               list="company-suggestions"
             />
             <datalist id="company-suggestions">
-              {companies.map((company, idx) => (
-                <option key={idx} value={company} />
-              ))}
+              {companies.map((company, idx) => {
+                const name = typeof company === 'object' ? company.name : company;
+                return <option key={idx} value={name} />;
+              })}
             </datalist>
           </div>
         </div>
@@ -501,12 +696,80 @@ const Exports = () => {
                     required
                   >
                     <option value="">Select a company</option>
-                    {companies.map((company, idx) => (
-                      <option key={idx} value={company}>
-                        {company}
-                      </option>
-                    ))}
+                    {companies.map((company) => {
+                      const name = typeof company === 'object' ? company.name : company;
+                      const id = typeof company === 'object' ? company.id : name;
+                      return (
+                        <option key={id} value={name}>
+                          {name}
+                        </option>
+                      );
+                    })}
                   </select>
+
+                  {/* Actions matching reference design: Edit, Delete, + Add New */}
+                  <div className="flex items-center justify-end gap-3 mt-2 text-xs font-medium">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEditCompany()}
+                      disabled={!selectedCompanyObj}
+                      className={`inline-flex items-center gap-1 transition-colors ${
+                        selectedCompanyObj
+                          ? 'text-amber-500 hover:text-amber-600 cursor-pointer font-semibold'
+                          : 'text-surface-400 cursor-not-allowed opacity-40'
+                      }`}
+                      title={selectedCompanyObj ? `Edit ${selectedCompanyObj.name}` : 'Select a company to edit'}
+                    >
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                        />
+                      </svg>
+                      <span>Edit</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenDeleteCompany()}
+                      disabled={!selectedCompanyObj}
+                      className={`inline-flex items-center gap-1 transition-colors ${
+                        selectedCompanyObj
+                          ? 'text-rose-500 hover:text-rose-600 cursor-pointer font-semibold'
+                          : 'text-surface-400 cursor-not-allowed opacity-40'
+                      }`}
+                      title={selectedCompanyObj ? `Delete ${selectedCompanyObj.name}` : 'Select a company to delete'}
+                    >
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                        />
+                      </svg>
+                      <span>Delete</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenAddCompany(false)}
+                      className="inline-flex items-center gap-1 text-emerald-500 hover:text-emerald-600 cursor-pointer font-semibold transition-colors"
+                      title="Add new company"
+                    >
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2.5}
+                          d="M12 4v16m8-8H4"
+                        />
+                      </svg>
+                      <span>+ Add New</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="form-group">
@@ -608,6 +871,251 @@ const Exports = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {/* Company Management & Action Modal */}
+      {companyModal.open && (
+        <div className="modal-overlay" style={{ zIndex: 60 }} onClick={handleCloseCompanyModal}>
+          <div className="modal max-w-md" onClick={(e) => e.stopPropagation()}>
+            {companyModal.mode === 'manage' && (
+              <div>
+                <div className="modal-header">
+                  <h2 className="modal-title">Manage Companies</h2>
+                  <button onClick={handleCloseCompanyModal} className="btn-ghost btn-icon">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <div className="modal-body space-y-4">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm text-surface-600">
+                      Total Companies: <span className="font-semibold text-surface-900">{companies.length}</span>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenAddCompany(true)}
+                      className="btn-primary btn-sm flex items-center gap-1.5"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                      </svg>
+                      <span>+ Add Company</span>
+                    </button>
+                  </div>
+
+                  <div className="border border-surface-200 divide-y divide-surface-100 max-h-64 overflow-y-auto">
+                    {companies.length > 0 ? (
+                      companies.map((comp) => {
+                        const name = typeof comp === 'object' ? comp.name : comp;
+                        const id = typeof comp === 'object' ? comp.id : name;
+                        const exportCount = typeof comp === 'object' ? comp._count?.exports || 0 : 0;
+                        return (
+                          <div key={id} className="p-3 flex items-center justify-between hover:bg-surface-50">
+                            <div>
+                              <p className="font-medium text-surface-900">{name}</p>
+                              <p className="text-xs text-surface-500">
+                                {exportCount} export{exportCount === 1 ? '' : 's'}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleOpenEditCompany(comp, true)}
+                                className="btn-ghost btn-sm text-amber-600 hover:bg-amber-50"
+                                title="Edit company"
+                              >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleOpenDeleteCompany(comp, true)}
+                                className="btn-ghost btn-sm text-rose-600 hover:bg-rose-50"
+                                title="Delete company"
+                              >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                                Delete
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <div className="p-4 text-center text-sm text-surface-500">No companies found</div>
+                    )}
+                  </div>
+                </div>
+                <div className="modal-footer">
+                  <button type="button" onClick={handleCloseCompanyModal} className="modal-btn-cancel">
+                    Close
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {(companyModal.mode === 'add' || companyModal.mode === 'edit') && (
+              <form onSubmit={handleCompanySubmit}>
+                <div className="modal-header">
+                  <h2 className="modal-title">
+                    {companyModal.mode === 'add' ? 'Add New Company' : 'Edit Company'}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (companyModal.returnToManage) {
+                        setCompanyModal({
+                          open: true,
+                          mode: 'manage',
+                          companyNameInput: '',
+                          companyId: null,
+                          error: '',
+                          submitting: false,
+                          returnToManage: false,
+                        });
+                      } else {
+                        handleCloseCompanyModal();
+                      }
+                    }}
+                    className="btn-ghost btn-icon"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div className="modal-body space-y-4">
+                  {companyModal.error && (
+                    <div className="alert alert-error text-sm">{companyModal.error}</div>
+                  )}
+
+                  <div className="form-group">
+                    <label className="label">Company Name *</label>
+                    <input
+                      type="text"
+                      value={companyModal.companyNameInput}
+                      onChange={(e) =>
+                        setCompanyModal((prev) => ({
+                          ...prev,
+                          companyNameInput: e.target.value,
+                          error: '',
+                        }))
+                      }
+                      placeholder="Enter company name"
+                      className="input"
+                      autoFocus
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="modal-footer">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (companyModal.returnToManage) {
+                        setCompanyModal({
+                          open: true,
+                          mode: 'manage',
+                          companyNameInput: '',
+                          companyId: null,
+                          error: '',
+                          submitting: false,
+                          returnToManage: false,
+                        });
+                      } else {
+                        handleCloseCompanyModal();
+                      }
+                    }}
+                    className="modal-btn-cancel"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={companyModal.submitting}
+                    className="modal-btn-submit"
+                  >
+                    {companyModal.submitting
+                      ? 'Saving...'
+                      : companyModal.mode === 'add'
+                      ? 'Add Company'
+                      : 'Save Changes'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {companyModal.mode === 'delete' && (
+              <div className="p-6 text-center">
+                <div className="w-12 h-12 mx-auto mb-4 bg-accent-rose/10 flex items-center justify-center rounded-full">
+                  <svg
+                    className="w-6 h-6 text-accent-rose"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={1.5}
+                      d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                    />
+                  </svg>
+                </div>
+                <h3 className="text-lg font-semibold text-surface-900 mb-2">Delete Company</h3>
+                <p className="text-surface-600 mb-2">
+                  Are you sure you want to delete <span className="font-semibold text-surface-900">"{companyModal.companyNameInput}"</span>?
+                </p>
+                <p className="text-xs text-surface-500 mb-4">
+                  This action cannot be undone. Companies with existing export records cannot be deleted.
+                </p>
+
+                {companyModal.error && (
+                  <div className="alert alert-error text-sm text-left mb-4">
+                    {companyModal.error}
+                  </div>
+                )}
+
+                <div className="flex gap-3 mt-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (companyModal.returnToManage) {
+                        setCompanyModal({
+                          open: true,
+                          mode: 'manage',
+                          companyNameInput: '',
+                          companyId: null,
+                          error: '',
+                          submitting: false,
+                          returnToManage: false,
+                        });
+                      } else {
+                        handleCloseCompanyModal();
+                      }
+                    }}
+                    className="flex-1 btn-outline"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCompanySubmit}
+                    disabled={companyModal.submitting}
+                    className="flex-1 btn-danger"
+                  >
+                    {companyModal.submitting ? 'Deleting...' : 'Delete'}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -121,3 +121,39 @@ export const getCompanies = async () => {
     throw error.response?.data || error.message;
   }
 };
+
+/**
+ * Create a new company
+ */
+export const createCompany = async (companyData) => {
+  try {
+    const response = await axiosInstance.post('/exports/companies', companyData);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
+
+/**
+ * Update an existing company
+ */
+export const updateCompany = async (id, companyData) => {
+  try {
+    const response = await axiosInstance.put(`/exports/companies/${id}`, companyData);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
+
+/**
+ * Delete a company
+ */
+export const deleteCompany = async (id) => {
+  try {
+    const response = await axiosInstance.delete(`/exports/companies/${id}`);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data || error.message;
+  }
+};
