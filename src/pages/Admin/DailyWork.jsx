@@ -133,6 +133,7 @@ const DailyWork = () => {
         pricePerUnit: '',
         description: '',
         descriptionId: null,
+        updateDescriptionPrice: false,
       });
       setDescriptionSearch('');
     }
@@ -183,24 +184,46 @@ const DailyWork = () => {
     setSubmitting(true);
 
     try {
-      const payload = {
-        date: formData.date,
-        quantity: parseInt(formData.quantity, 10),
-        pricePerUnit: parseFloat(formData.pricePerUnit),
-        description: formData.description,
-        descriptionId: formData.descriptionId,
-        updateDescriptionPrice: formData.updateDescriptionPrice,
-      };
+      const price = parseFloat(formData.pricePerUnit);
+      let targetDescId = formData.descriptionId;
 
-      if (!formData.descriptionId && formData.description) {
+      // If descriptionId is not set, check if text matches an existing description
+      if (!targetDescId && formData.description) {
+        const match = descriptions.find(
+          (d) => d.text.trim().toLowerCase() === formData.description.trim().toLowerCase()
+        );
+        if (match) {
+          targetDescId = match.id;
+        }
+      }
+
+      // If still no descriptionId, create the new description
+      if (!targetDescId && formData.description) {
         try {
-          const newDesc = await createWorkDescription(formData.description, formData.pricePerUnit);
-          payload.descriptionId = newDesc.id;
-          fetchDescriptions();
+          const newDesc = await createWorkDescription(formData.description, price);
+          targetDescId = newDesc?.id || null;
         } catch (descErr) {
           console.log('Description creation skipped:', descErr);
         }
       }
+
+      // If checkbox was checked to update description price, update it directly via API
+      if (formData.updateDescriptionPrice && targetDescId && !isNaN(price)) {
+        try {
+          await updateWorkDescription(targetDescId, formData.description, price);
+        } catch (priceErr) {
+          console.error('Failed to update description price:', priceErr);
+        }
+      }
+
+      const payload = {
+        date: formData.date,
+        quantity: parseInt(formData.quantity, 10),
+        pricePerUnit: price,
+        description: formData.description,
+        descriptionId: targetDescId,
+        updateDescriptionPrice: formData.updateDescriptionPrice,
+      };
 
       if (isEditing) {
         await updateWork(selectedWork.id, payload);
@@ -212,6 +235,7 @@ const DailyWork = () => {
 
       handleCloseModal();
       fetchData();
+      await fetchDescriptions(); // Immediately refresh descriptions so updated price is active
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       setError(err.message || 'Failed to save work entry');
@@ -554,15 +578,15 @@ const DailyWork = () => {
                   </div>
                 )}
 
-                {formData.descriptionId && (
-                  <label className="flex items-center gap-2 text-sm cursor-pointer">
+                {(formData.descriptionId || formData.description) && formData.pricePerUnit && (
+                  <label className="flex items-center gap-2 text-sm cursor-pointer select-none py-1">
                     <input
                       type="checkbox"
-                      checked={formData.updateDescriptionPrice}
+                      checked={formData.updateDescriptionPrice || false}
                       onChange={(e) => setFormData({ ...formData, updateDescriptionPrice: e.target.checked })}
-                      className="w-4 h-4 accent-brand-600"
+                      className="w-4 h-4 accent-brand-600 rounded cursor-pointer"
                     />
-                    <span className="text-surface-700">Update description price to ₹{formData.pricePerUnit}</span>
+                    <span className="text-surface-700 font-medium">Update description price to ₹{formData.pricePerUnit}</span>
                   </label>
                 )}
               </div>
