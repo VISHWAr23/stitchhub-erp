@@ -7,6 +7,7 @@ import {
   updateExpense,
   deleteExpense,
 } from '../../api/financeAPI';
+import { FinanceSkeleton } from '../../components/skeleton';
 
 const EXPENSE_CATEGORIES = [
   'Rent',
@@ -171,11 +172,7 @@ export default function Finance() {
   };
 
   if (loading && expenses.length === 0) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-2 border-surface-300 border-t-brand-600 animate-spin"></div>
-      </div>
-    );
+    return <FinanceSkeleton />;
   }
 
   return (

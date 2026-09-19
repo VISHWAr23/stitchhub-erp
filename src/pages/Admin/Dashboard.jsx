@@ -4,6 +4,7 @@ import { usersAPI } from '../../api/usersAPI';
 import { getAllWork, getWorkStatistics, getAttendanceByDate } from '../../api/workAPI';
 import { getAllExports } from '../../api/exportsAPI';
 import { getAllExpenses } from '../../api/financeAPI';
+import { DashboardSkeleton } from '../../components/skeleton';
 
 const Dashboard = () => {
   const [loading, setLoading] = useState(true);
@@ -121,11 +122,7 @@ const Dashboard = () => {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-2 border-surface-300 border-t-brand-600 animate-spin"></div>
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   return (

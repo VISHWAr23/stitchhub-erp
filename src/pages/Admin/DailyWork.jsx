@@ -9,6 +9,7 @@ import {
   getWorkStatistics,
 } from '../../api/workAPI';
 import { usersAPI } from '../../api/usersAPI';
+import { DailyWorkSkeleton } from '../../components/skeleton';
 
 const DailyWork = () => {
   const [works, setWorks] = useState([]);
@@ -276,11 +277,7 @@ const DailyWork = () => {
   };
 
   if (loading && works.length === 0) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-2 border-surface-300 border-t-brand-600 animate-spin"></div>
-      </div>
-    );
+    return <DailyWorkSkeleton />;
   }
 
   return (

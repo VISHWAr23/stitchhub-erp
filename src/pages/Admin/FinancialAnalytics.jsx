@@ -6,6 +6,7 @@ import {
   getWorkerProductivity,
   getProfitMarginAnalysis,
 } from '../../api/analyticsAPI';
+import { FinancialAnalyticsSkeleton } from '../../components/skeleton';
 
 const FinancialAnalytics = () => {
   const [activeTab, setActiveTab] = useState('overview');
@@ -191,11 +192,7 @@ const FinancialAnalytics = () => {
   ];
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-2 border-surface-300 border-t-brand-600 animate-spin"></div>
-      </div>
-    );
+    return <FinancialAnalyticsSkeleton />;
   }
 
   return (

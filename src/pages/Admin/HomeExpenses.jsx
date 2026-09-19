@@ -11,6 +11,7 @@ import {
   updateExpense,
   deleteExpense,
 } from '../../api/financeAPI';
+import { HomeExpensesSkeleton } from '../../components/skeleton';
 
 const EXPENSE_CATEGORIES = [
   'Groceries',
@@ -224,11 +225,7 @@ export default function HomeExpenses() {
     activeTab === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
 
   if (loading && entries.length === 0 && !expenseStats && !incomeStats) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-2 border-surface-300 border-t-accent-rose animate-spin"></div>
-      </div>
-    );
+    return <HomeExpensesSkeleton />;
   }
 
   return (

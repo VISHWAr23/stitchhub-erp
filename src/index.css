@@ -820,6 +820,77 @@
     border-top-color: #0284c7;
   }
 
+  /* ========================================
+     SHADOW LOADING & SKELETON SYSTEM
+     ======================================== */
+  @keyframes shadow-shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  @keyframes shadow-pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.6;
+    }
+  }
+
+  .skeleton-shimmer {
+    background: linear-gradient(
+      90deg,
+      #e4e4e7 0%,
+      #f4f4f5 35%,
+      #ffffff 50%,
+      #f4f4f5 65%,
+      #e4e4e7 100%
+    );
+    background-size: 200% 100%;
+    animation: shadow-shimmer 1.8s ease-in-out infinite;
+  }
+
+  .skeleton-shimmer-subtle {
+    background: linear-gradient(
+      90deg,
+      rgba(228, 228, 231, 0.4) 0%,
+      rgba(244, 244, 245, 0.8) 50%,
+      rgba(228, 228, 231, 0.4) 100%
+    );
+    background-size: 200% 100%;
+    animation: shadow-shimmer 2s ease-in-out infinite;
+  }
+
+  .skeleton-shimmer-dark {
+    background: linear-gradient(
+      90deg,
+      #27272a 0%,
+      #3f3f46 35%,
+      #52525b 50%,
+      #3f3f46 65%,
+      #27272a 100%
+    );
+    background-size: 200% 100%;
+    animation: shadow-shimmer 1.8s ease-in-out infinite;
+  }
+
+  .skeleton-card {
+    background-color: #ffffff;
+    border: 1px solid #e4e4e7;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+  }
+
+  .skeleton-card-dark {
+    background-color: #18181b;
+    border: 1px solid #27272a;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+  }
+
+
   /* Empty state */
   .empty-state {
     display: flex;

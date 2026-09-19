@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getWorkStatistics, getAttendanceSummary } from '../../api/workAPI';
+import { MySalarySkeleton } from '../../components/skeleton';
 
 const MySalary = () => {
   const [loading, setLoading] = useState(true);
@@ -83,11 +84,7 @@ const MySalary = () => {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-2 border-surface-300 border-t-brand-600 animate-spin"></div>
-      </div>
-    );
+    return <MySalarySkeleton />;
   }
 
   return (

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { usersAPI } from '../../api/usersAPI';
+import { MyProfileSkeleton } from '../../components/skeleton';
 
 const MyProfile = () => {
   const { user } = useAuth();
@@ -94,11 +95,7 @@ const MyProfile = () => {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-2 border-surface-300 border-t-brand-600 animate-spin"></div>
-      </div>
-    );
+    return <MyProfileSkeleton />;
   }
 
   return (

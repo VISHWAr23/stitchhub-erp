@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { usersAPI } from '../../api/usersAPI';
 import { getAllWork } from '../../api/workAPI';
+import { WorkerDetailSkeleton } from '../../components/skeleton';
 
 const WorkerDetail = () => {
   const { id } = useParams();
@@ -134,11 +135,7 @@ const WorkerDetail = () => {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-2 border-surface-300 border-t-brand-600 animate-spin"></div>
-      </div>
-    );
+    return <WorkerDetailSkeleton />;
   }
 
   if (!workerDetails) {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { getAllWork, getWorkStatistics, getAllAttendanceStats } from '../../api/workAPI';
 import { usersAPI } from '../../api/usersAPI';
+import { ReportsSkeleton } from '../../components/skeleton';
 
 const Reports = () => {
   const [loading, setLoading] = useState(true);
@@ -92,11 +93,7 @@ const Reports = () => {
   };
 
   if (loading && !workReport) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-2 border-surface-300 border-t-brand-600 animate-spin"></div>
-      </div>
-    );
+    return <ReportsSkeleton />;
   }
 
   return (
