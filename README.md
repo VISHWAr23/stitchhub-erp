@@ -1,16 +1,40 @@
-# React + Vite
+# StitchHub ERP — Client (RKV TEX)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Progressive Web App for garment manufacturing and textile workforce management, built with **React**, **Vite**, and **Tailwind CSS**.
 
-Currently, two official plugins are available:
+- **Live App:** https://stitchhub-jade.vercel.app
+- **Backend Repository:** [`VISHWAr23/tex-server`](https://github.com/VISHWAr23/tex-server)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Role-Based Portals (`OWNER` / `WORKER`)**:
+  - **Admin Dashboard:** Daily work logging, attendance tracking, worker management and per-worker profiles, export tracking, finance & home expense ledgers, financial analytics, and reports.
+  - **Worker Portal:** Dedicated views for personal profile, logged daily work, and salary history.
+- **PWA & Offline Support:** Configured with `vite-plugin-pwa` and Workbox (`NetworkFirst` caching for API requests and precached static assets).
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Tech Stack
+
+- **Framework:** React 18, Vite 6, React Router v6
+- **Styling:** Tailwind CSS
+- **HTTP Client:** Axios
+- **PWA:** `vite-plugin-pwa`, `workbox-window`
+
+---
+
+## Local Development
+
+```bash
+npm install
+npm run dev
+```
+
+Available scripts:
+
+- `npm run dev` — Start the Vite development server
+- `npm run build` — Build the production bundle
+- `npm run preview` — Preview the production build locally
+- `npm run lint` — Run ESLint checks
