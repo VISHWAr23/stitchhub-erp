@@ -3,7 +3,7 @@
 Progressive Web App for garment manufacturing and textile workforce management, built with **React**, **Vite**, and **Tailwind CSS**.
 
 - **Live App:** https://stitchhub-jade.vercel.app
-- **Backend Repository:** [`VISHWAr23/tex-server`](https://github.com/VISHWAr23/tex-server)
+- **Backend Repository:** [`VISHWAr23/stitchhub-api`](https://github.com/VISHWAr23/stitchhub-api)
 
 ---
 
